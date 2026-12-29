@@ -1,0 +1,47 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+version = project.mod_version
+group = 'woodfarm'
+base { archivesName = "woodfarm-${project.minecraft_version}" }
+
+// Loom 1.17 cannot parse Mojang's own LWJGL version ("...3-mojang"); its LWJGL upgrade step is not needed on Java 25.
+def procs = 'net.fabricmc.loom.configuration.providers.minecraft.library'
+def loomLoader = extensions.getByName('loom').class.classLoader
+def factoryType = loomLoader.loadClass(procs + '.LibraryProcessorManager$LibraryProcessorFactory')
+extensions.getByName('loom').libraryProcessors.set(['RuntimeLog4jLibraryProcessor', 'LoomNativeSupportLibraryProcessor'].collect { n ->
+    def type = loomLoader.loadClass(procs + '.processors.' + n)
+    ({ platform, context -> type.getConstructors()[0].newInstance(platform, context) }).asType(factoryType)
+})
+
+loom {
+    splitEnvironmentSourceSets()
+    mods { woodfarm { sourceSet sourceSets.main; sourceSet sourceSets.client } }
+}
+fabricApi {
+    // Plays the real game and takes screenshots: gradle runClientGameTest -Pphase=farm
+    configureTests { createSourceSet = true; modId = 'woodfarm-test'; enableGameTests = false; enableClientGameTests = true; eula = false }
+}
+loom.runs.named('clientGameTest') { vmArg "-Dwoodfarm.test=${findProperty('phase') ?: 'farm'}" }
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand 'version': inputs.properties.version }
+}
+tasks.withType(JavaCompile).configureEach { it.options.release = 25; it.options.encoding = 'UTF-8' }
+
+
+// Writes the start command of the game test, so that tools/playtest.py can run several phases side by side.
+tasks.register('dumpTest') {
+    dependsOn 'classes', 'clientClasses', 'gametestClasses'
+    def run = tasks.named('runClientGameTest')
+    dependsOn run.get().taskDependencies.getDependencies(run.get()).findAll { it.name != 'dumpTest' }
+    doLast {
+        def r = run.get()
+        file('build/playtest.json').text = groovy.json.JsonOutput.toJson([java: r.javaLauncher.get().executablePath.asFile.path, cp: r.classpath.files*.path, jvm: r.allJvmArgs.findAll { !it.startsWith('-Dwoodfarm.test') }, main: r.mainClass.get(), args: r.args, dir: r.workingDir.path])
+    }
+}

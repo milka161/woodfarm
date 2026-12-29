@@ -1,0 +1,1 @@
+{ "required": true, "package": "woodfarm.mixin", "compatibilityLevel": "JAVA_25", "client": ["MinecraftMixin"], "injectors": { "defaultRequire": 1 } }

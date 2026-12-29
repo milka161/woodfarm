@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "woodfarm",
+  "version": "${version}",
+  "name": "Wood Farm",
+  "description": "AFK spruce farm: finds the spruces in a marked area, fells them, replants 2x2 and starts over. Client only.",
+  "authors": [],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["woodfarm.WoodFarm"] },
+  "mixins": [{ "config": "woodfarm.mixins.json", "environment": "client" }],
+  "depends": { "fabricloader": ">=0.19.3", "minecraft": "~26.2", "java": ">=25", "fabric-api": "*" }
+}
