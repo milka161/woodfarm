@@ -1,10 +1,19 @@
-# Wood Farm
+<h1 align="center">Wood Farm</h1>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Minecraft-26.2-62B47A?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Fabric-client--side-DBB18C?style=for-the-badge">
+  <img src="https://img.shields.io/github/v/release/milka161/woodfarm?style=for-the-badge&color=8b5cf6&label=release">
+  <img src="https://img.shields.io/github/license/milka161/woodfarm?style=for-the-badge&color=blue">
+</p>
 
 An AFK spruce farm for Minecraft 26.2 (Fabric). Mark an area, press start, and your player fells the spruces in it, collects the saplings, replants them 2x2 and starts over.
 
 It is client side only. The server does not need the mod.
 
-![The farm at work: felling, unloading, replanting and going to bed](docs/demo.gif)
+<p align="center">
+  <img src="docs/demo.gif" width="90%" alt="The farm at work: felling, unloading, replanting and going to bed">
+</p>
 
 *A recorded test run at about 8x speed. The small picture is what the player sees. The axe has Efficiency V.*
 
